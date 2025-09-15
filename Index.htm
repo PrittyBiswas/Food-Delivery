@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Oder Your Food</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* tiny scrollbar cosmetic */
+        ::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen font-sans">
+
+
+    <!-- Top nav -->
+    <header class="bg-white shadow-sm">
+        <div class="mx-auto max-w-5xl px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-rose-500 text-white px-3 py-2 rounded-2xl font-bold">FD</div>
+                <div>
+                    <h1 class="text-lg font-semibold">Foody — Delivery</h1>
+                    <p class="text-sm text-gray-500">Fast. Fresh. Friendly.</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center gap-4 text-sm">
+                <button id="nav-restaurants" class="nav-btn px-3 py-2 rounded-md">Restaurants</button>
+                <button id="nav-orders" class="nav-btn px-3 py-2 rounded-md">Orders</button>
+                <button id="nav-account" class="nav-btn px-3 py-2 rounded-md">Account</button>
+                <div class="ml-2">
+                    <button id="open-cart" class="px-4 py-2 bg-rose-500 text-white rounded-lg">Cart (<span
+                            id="cart-count">0</span>)</button>
+                </div>
+            </nav>
+            <div class="md:hidden">
+                <button id="mobile-cart" class="px-3 py-2 bg-rose-500 text-white rounded-lg">Cart</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main layout -->
+    <main class="mx-auto max-w-7xl px-4 py-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Left panel: restaurants -->
+        <section id="screen-restaurants" class="bg-white rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-semibold">Restaurants</h2>
+                <input id="search" placeholder="Search food or restaurant"
+                    class="border rounded-lg px-3 py-1 text-sm" />
+            </div>
+            <div id="restaurants-list" class="space-y-3 overflow-auto max-h-[60vh] pr-2"></div>
+        </section>
+
+        <!-- Middle panel: menu -->
+        <section id="screen-menu" class="bg-white rounded-2xl p-4 shadow-sm">
+            <div id="restaurant-header" class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 id="restaurant-name" class="text-xl font-bold">Select a restaurant</h2>
+                    <p id="restaurant-cuisine" class="text-sm text-gray-500">Cuisine • Delivery time</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-gray-500">Delivery from <span id="restaurant-delivery">—</span></p>
+                    <p class="text-sm text-gray-500">Min order <span id="restaurant-min">—</span></p>
+                </div>
+            </div>
+
+            <div id="menu-sections" class="space-y-4 overflow-auto max-h-[60vh] pr-2"></div>
+
+            <div class="border-t pt-4 mt-4 flex items-center justify-between">
+                <div>
+                    <input id="promo-input" placeholder="Promo code" class="border rounded-lg px-3 py-1 text-sm mr-2" />
+                    <button id="apply-promo" class="px-3 py-1 bg-rose-500 text-white rounded-lg text-sm">Apply</button>
+                </div>
+                <div class="text-right">
+                    <p class="text-gray-600 text-sm">Subtotal: <span id="subtotal">€0.00</span></p>
+                    <p class="text-gray-600 text-sm">Tax: <span id="tax">€0.00</span></p>
+                    <p class="text-gray-600 text-sm">Delivery: <span id="delivery-fee">€0.00</span></p>
+                    <p class="text-green-600 text-sm">Discount: <span id="discount">-€0.00</span></p>
+                    <p class="text-lg font-bold">Total: <span id="total">€0.00</span></p>
+                </div>
+            </div>
+
+            <div class="mt-4 text-right">
+                <button id="proceed-checkout" class="px-4 py-2 bg-green-600 text-white rounded-lg">Checkout</button>
+            </div>
+        </section>
+
+        <!-- Right panel: cart / order summary (mobile appears with modal) -->
+        <aside id="sidebar-cart" class="bg-white rounded-2xl p-4 shadow-sm">
+            <h3 class="font-semibold mb-3">Your Cart</h3>
+            <div id="cart-items" class="space-y-3 max-h-[50vh] overflow-auto pr-2"></div>
+            <div class="border-t pt-3 mt-3">
+                <p class="flex justify-between text-gray-700"><span>Subtotal</span><span id="sb">€0.00</span></p>
+                <p class="flex justify-between text-gray-700"><span>Tax</span><span id="tx">€0.00</span></p>
+                <p class="flex justify-between text-gray-700"><span>Delivery</span><span id="df">€0.00</span></p>
+                <p class="flex justify-between text-green-600"><span>Discount</span><span id="dc">-€0.00</span></p>
+                <p class="flex justify-between font-bold text-lg mt-2"><span>Total</span><span id="tt">€0.00</span></p>
+            </div>
+            <div class="mt-4">
+                <button id="checkout-sidebar" class="w-full px-4 py-2 bg-rose-500 text-white rounded-lg">Go to
+                    Checkout</button>
+            </div>
+        </aside>
+
+        <!-- Checkout modal / screen (hidden by default) -->
+        <section id="screen-checkout"
+            class="hidden fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-2xl rounded-2xl p-6 shadow-lg">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-xl font-bold">Checkout</h2>
+                    <button id="close-checkout" class="text-gray-500">Close</button>
+                </div>
+                <form id="checkout-form" class="space-y-3">
+                    <div>
+                        <label class="block text-sm text-gray-700">Full name</label>
+                        <input name="name" required class="w-full border rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-700">Phone</label>
+                        <input name="phone" required class="w-full border rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-700">Delivery address</label>
+                        <input name="address" required class="w-full border rounded-lg px-3 py-2" />
+                    </div>
+                    <div>
+                        <label class="block text-sm text-gray-700">Notes (optional)</label>
+                        <textarea name="notes" class="w-full border rounded-lg px-3 py-2"></textarea>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <label class="text-sm text-gray-700">Payment</label>
+                            <select name="payment" class="ml-2 border rounded-lg px-2 py-1">
+                                <option>Card</option>
+                                <option>Cash</option>
+                            </select>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-600">Order total</p>
+                            <p id="checkout-total" class="text-lg font-bold">€0.00</p>
+                        </div>
+                    </div>
+
+                    <div class="text-right">
+                        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg">Place Order</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Order confirmation modal -->
+        <div id="order-confirm"
+            class="hidden fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-lg text-center">
+                <h3 class="text-xl font-bold mb-2">Order placed!</h3>
+                <p class="text-gray-600 mb-4">Thanks — your order is on its way. Estimated delivery: <span
+                        id="eta">35-45 min</span></p>
+                <button id="close-confirm" class="px-4 py-2 bg-rose-500 text-white rounded-lg">Close</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
